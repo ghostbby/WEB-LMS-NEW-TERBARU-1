@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RuangEmosi VIII — LMS BK Mengenali & Mengelola Emosi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(79, 70, 229, 0.14)',
+            card: '0 4px 20px -4px rgba(15, 23, 42, 0.06)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float-slow {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+    .breath-circle {
+      transition: transform 1s ease-in-out, background-color 1s ease-in-out, box-shadow 1s ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-br from-indigo-50/70 via-slate-50 to-sky-50/70 text-slate-800">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Top Header & Navigation -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-indigo-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <!-- Brand Identity -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center text-white shadow-md animate-float-slow">
+            <span class="text-2xl" aria-hidden="true">🌈</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900">RuangEmosi VIII</span>
+              <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-indigo-100 text-indigo-700">BK SMP Kelas VIII</span>
+              <span id="role-badge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700">Mode Siswa</span>
+            </div>
+            <p class="text-xs text-slate-500 font-medium">Tema: Mengenali &amp; Mengelola Emosi</p>
+          </div>
+        </div>
+
+        <!-- Mode Switcher + Profile Pill -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="inline-flex rounded-2xl bg-slate-100 p-1 border border-slate-200/80" role="group" aria-label="Pilih Mode Akses">
+            <button id="btn-mode-siswa" onclick="setRoleMode('siswa')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow-sm">
+              🎓 Mode Siswa
+            </button>
+            <button id="btn-mode-guru" onclick="requestTeacherMode()" class="px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-indigo-700">
+              👩‍🏫 Mode Guru
+            </button>
+          </div>
+
+          <button type="button" id="student-profile-pill" onclick="openStudentIdentityModal()" title="Klik untuk mengisi atau mengganti identitas siswa baru" class="flex items-center gap-2.5 bg-slate-100/90 hover:bg-indigo-50 border border-slate-200/80 hover:border-indigo-300 rounded-2xl px-3 py-1.5 transition text-left group">
+            <div class="w-8 h-8 rounded-xl bg-amber-400/25 text-amber-700 flex items-center justify-center font-bold text-sm shrink-0">
+              ✨
+            </div>
+            <div class="text-xs leading-tight">
+              <div id="header-student-name" class="font-bold text-slate-800 group-hover:text-indigo-700">Siswa Kelas VIII</div>
+              <div id="header-student-class" class="text-slate-500">SMP Negeri • Ruang BK</div>
+            </div>
+            <span id="student-edit-pill-badge" class="ml-1 px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 text-[10px] font-bold">
+              ✏️ Ganti / Isi
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Tab Navigation -->
+      <nav aria-label="Menu Utama LMS" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-2.5 pt-1 no-scrollbar">
+        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-indigo-600 text-white shadow-sm">
+          <span>🏠</span>
+          <span>Dashboard</span>
+        </button>
+        <button data-tab="media" onclick="switchTab('media')" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700">
+          <span>🎨</span>
+          <span>Media Pembelajaran</span>
+        </button>
+        <button data-tab="refleksi" onclick="switchTab('refleksi')" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700">
+          <span>📝</span>
+          <span>Refleksi &amp; Tugas</span>
+        </button>
+        <!-- Tab Khusus Guru (Tersembunyi di Mode Siswa) -->
+        <button id="nav-tab-guru" data-tab="guru" onclick="switchTab('guru')" class="nav-tab hidden flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">
+          <span>📊</span>
+          <span>Mode Guru &amp; Rekap</span>
+        </button>
+        <button id="nav-tab-pengaturan" data-tab="pengaturan" onclick="switchTab('pengaturan')" class="nav-tab hidden flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700">
+          <span>⚙️</span>
+          <span>Atur &amp; Kunci Materi</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- TAB 1: DASHBOARD UTAMA -->
+    <section id="tab-dashboard" class="tab-panel space-y-8">
+      <div id="student-identity-banner" class="bg-white rounded-3xl p-4 sm:px-6 sm:py-4 border border-indigo-100 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl shrink-0">
+            🪪
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Identitas Siswa Aktif</span>
+              <span id="identity-status-chip" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Belum dilengkapi</span>
+            </div>
+            <p id="identity-banner-summary" class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5">
+              Siswa Kelas VIII • SMP Negeri • Ruang BK
+            </p>
+            <p class="text-[11px] text-slate-500">
+              Setiap mengisi identitas siswa baru, progres otomatis dimulai dari <strong>0%</strong> dan terekap terpisah di Mode Guru.
+            </p>
+          </div>
+        </div>
+        <button type="button" onclick="openStudentIdentityModal()" class="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition shadow-sm shrink-0 self-start sm:self-center">
+          ➕ Isi Identitas Baru
+        </button>
+      </div>
+
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-sky-600 text-white p-6 sm:p-8 shadow-soft">
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-8 space-y-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/20 backdrop-blur-sm">
+              <span>🌱</span> Layanan Bimbingan &amp; Konseling Kelas VIII
+            </span>
+            <h1 id="hero-greeting-title" class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight">
+              Yuk, Kenali &amp; Kelola Emosimu dengan Asyik!
+            </h1>
+            <p class="text-indigo-100 text-sm sm:text-base max-w-2xl leading-relaxed">
+              Buka media pembelajaran yang tersedia dan kirimkan catatan refleksimu. Setiap modul akan otomatis tercatat selesai saat kamu mempelajarinya!
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="switchTab('media')" class="px-5 py-2.5 rounded-2xl bg-white text-indigo-700 font-bold text-sm hover:bg-indigo-50 transition shadow-sm flex items-center gap-2">
+                <span>🚀</span> Mulai Belajar Media
+              </button>
+              <button onclick="switchTab('refleksi')" class="px-5 py-2.5 rounded-2xl bg-indigo-950/35 hover:bg-indigo-950/50 text-white font-bold text-sm border border-white/25 transition flex items-center gap-2">
+                <span>🧘‍♀️</span> Latihan Napas &amp; Refleksi
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 bg-white/15 backdrop-blur-md border border-white/25 rounded-3xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-100">Cek Emosi Hari Ini</span>
+              <span id="dash-mood-time" class="text-[11px] text-indigo-100/90">Belum dicek</span>
+            </div>
+            <div id="dash-current-mood" class="flex items-center gap-3 bg-white/15 rounded-2xl p-3">
+              <span class="text-3xl">🙂</span>
+              <div>
+                <div class="font-bold text-sm">Siap Memulai Hari</div>
+                <div class="text-xs text-indigo-100">Pilih emoji perasaanmu di bawah</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5 pt-1" role="group" aria-label="Pilih emosi hari ini">
+              <button onclick="quickSelectMood('Senang', '😄', 'Semangat dan ceria hari ini!')" class="mood-btn flex flex-col items-center p-2 rounded-2xl bg-white/10 hover:bg-white/25 transition">
+                <span class="text-xl">😄</span>
+                <span class="text-[10px] font-semibold mt-0.5">Senang</span>
+              </button>
+              <button onclick="quickSelectMood('Tenang', '😌', 'Hati terasa damai dan lega.')" class="mood-btn flex flex-col items-center p-2 rounded-2xl bg-white/10 hover:bg-white/25 transition">
+                <span class="text-xl">😌</span>
+                <span class="text-[10px] font-semibold mt-0.5">Tenang</span>
+              </button>
+              <button onclick="quickSelectMood('Cemas', '😟', 'Ada hal yang bikin sedikit khawatir.')" class="mood-btn flex flex-col items-center p-2 rounded-2xl bg-white/10 hover:bg-white/25 transition">
+                <span class="text-xl">😟</span>
+                <span class="text-[10px] font-semibold mt-0.5">Cemas</span>
+              </button>
+              <button onclick="quickSelectMood('Kesal', '😠', 'Lagi ada yang bikin jengkel atau kesal.')" class="mood-btn flex flex-col items-center p-2 rounded-2xl bg-white/10 hover:bg-white/25 transition">
+                <span class="text-xl">😠</span>
+                <span class="text-[10px] font-semibold mt-0.5">Kesal</span>
+              </button>
+              <button onclick="quickSelectMood('Sedih', '😢', 'Butuh didengar atau ditenangkan sejenak.')" class="mood-btn flex flex-col items-center p-2 rounded-2xl bg-white/10 hover:bg-white/25 transition">
+                <span class="text-xl">😢</span>
+                <span class="text-[10px] font-semibold mt-0.5">Sedih</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-card flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Progres Modul</span>
+              <h2 id="stat-modules-percent" class="font-display text-3xl font-bold text-slate-900 mt-1">0%</h2>
+              <p id="stat-modules-detail" class="text-xs sm:text-sm text-slate-500 mt-0.5">0 dari 4 modul selesai</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl">📊</div>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div id="stat-modules-bar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-card flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Status Tugas &amp; Refleksi</span>
+              <h2 id="stat-task-badge" class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Belum Selesai</h2>
+              <p id="stat-task-detail" class="text-xs sm:text-sm text-slate-500 mt-0.5">Kirim catatan refleksi untuk menyelesaikan tugas</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl">✅</div>
+          </div>
+          <div class="flex items-center justify-between text-xs pt-1">
+            <span id="stat-reflection-count" class="font-semibold text-slate-600">0 catatan refleksi tersimpan</span>
+            <button onclick="switchTab('refleksi')" class="font-bold text-emerald-600 hover:underline">Buka Tugas →</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-card flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Emosi &amp; Ketenangan</span>
+              <h2 id="stat-mood-label" class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Belum Cek</h2>
+              <p id="stat-mood-desc" class="text-xs sm:text-sm text-slate-500 mt-0.5">Pantau kondisi hatimu setiap hari</p>
+            </div>
+            <div id="stat-mood-emoji" class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl">🌤️</div>
+          </div>
+          <div class="flex items-center justify-between text-xs pt-1">
+            <span class="font-semibold text-slate-600">Latihan napas 4-4-4 siap</span>
+            <button onclick="switchTab('refleksi')" class="font-bold text-amber-600 hover:underline">Napas Tenang →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Media Pembelajaran Inti</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">4 Jalur Seru Memahami Emosi</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500">Buka media yang sudah dibuka aksesnya oleh guru.</p>
+        </div>
+
+        <div id="dashboard-media-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-xl font-bold text-slate-900">Daftar Progres Modul</h3>
+            <p class="text-xs sm:text-sm text-slate-500">Status otomatis berubah menjadi <strong>Selesai</strong> setelah kamu membuka media pembelajaran.</p>
+          </div>
+          <span id="checklist-counter" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 self-start sm:self-auto">0/4 Selesai</span>
+        </div>
+        <div id="dashboard-module-checklist" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MEDIA PEMBELAJARAN -->
+    <section id="tab-media" class="tab-panel hidden space-y-8">
+      <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Pusat Media Interaktif</span>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Jelajahi Media Pembelajaran</h1>
+            <p class="text-sm text-slate-500 mt-1">Materi yang berstatus <strong>Dikunci Guru</strong> baru bisa dibuka setelah guru mengaktifkannya.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="#sec-infografis" class="px-3.5 py-2 rounded-xl bg-sky-50 text-sky-700 text-xs font-bold hover:bg-sky-100 transition">📊 Infografis</a>
+            <a href="#sec-ebook" class="px-3.5 py-2 rounded-xl bg-purple-50 text-purple-700 text-xs font-bold hover:bg-purple-100 transition">📘 E-Book</a>
+            <a href="#sec-simulasi" class="px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition">🎮 Simulasi</a>
+            <a href="#sec-video" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100 transition">🎬 Video</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kontainer Daftar Media Dinamis -->
+      <div id="media-tab-articles-container" class="space-y-6"></div>
+    </section>
+
+    <!-- TAB 3: REFLEKSI & TUGAS SISWA -->
+    <section id="tab-refleksi" class="tab-panel hidden space-y-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 space-y-6">
+          <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card space-y-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Check-In Harian</span>
+              <h2 class="font-display text-xl font-bold text-slate-900">Bagaimana Emosimu Saat Ini?</h2>
+            </div>
+            <div class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-3 gap-2.5">
+              <button onclick="saveDetailedMood('Senang', '😄', 'Ceria & berenergi')" class="p-3 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/60 transition flex flex-col items-center gap-1">
+                <span class="text-2xl">😄</span>
+                <span class="text-xs font-bold text-slate-700">Senang</span>
+              </button>
+              <button onclick="saveDetailedMood('Tenang', '😌', 'Rileks & damai')" class="p-3 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/60 transition flex flex-col items-center gap-1">
+                <span class="text-2xl">😌</span>
+                <span class="text-xs font-bold text-slate-700">Tenang</span>
+              </button>
+              <button onclick="saveDetailedMood('Gugup', '😬', 'Deg-degan / cemas')" class="p-3 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/60 transition flex flex-col items-center gap-1">
+                <span class="text-2xl">😬</span>
+                <span class="text-xs font-bold text-slate-700">Gugup</span>
+              </button>
+              <button onclick="saveDetailedMood('Kesal', '😠', 'Jengkel / kesal')" class="p-3 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/60 transition flex flex-col items-center gap-1">
+                <span class="text-2xl">😠</span>
+                <span class="text-xs font-bold text-slate-700">Kesal</span>
+              </button>
+              <button onclick="saveDetailedMood('Sedih', '😢', 'Kurang semangat')" class="p-3 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/60 transition flex flex-col items-center gap-1">
+                <span class="text-2xl">😢</span>
+                <span class="text-xs font-bold text-slate-700">Sedih</span>
+              </button>
+              <button onclick="saveDetailedMood('Bingung', '🤔', 'Butuh kejelasan')" class="p-3 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/60 transition flex flex-col items-center gap-1">
+                <span class="text-2xl">🤔</span>
+                <span class="text-xs font-bold text-slate-700">Bingung</span>
+              </button>
+            </div>
+            <div id="mood-status-box" class="rounded-2xl bg-indigo-50/80 border border-indigo-100 p-3.5 text-xs sm:text-sm text-slate-700">
+              Status emosi terakhir belum tercatat. Pilih salah satu emosi di atas.
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card space-y-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Teknik Ketenangan</span>
+              <h2 class="font-display text-xl font-bold text-slate-900">Latihan Napas Tenang (4-4-4)</h2>
+            </div>
+            <div class="flex flex-col items-center justify-center py-4">
+              <div id="breath-circle" class="breath-circle w-36 h-36 rounded-full bg-teal-100 border-4 border-teal-400 flex flex-col items-center justify-center text-center shadow-inner">
+                <span id="breath-phase" class="font-display text-base font-bold text-teal-800">Siap</span>
+                <span id="breath-count" class="text-2xl font-extrabold text-teal-600 mt-0.5">4</span>
+              </div>
+              <p id="breath-instruction" class="text-xs sm:text-sm font-medium text-slate-600 mt-3 text-center">
+                Klik "Mulai Latihan" untuk menenangkan pikiran sejenak.
+              </p>
+            </div>
+            <div class="flex items-center justify-center gap-3">
+              <button onclick="startBreathingExercise()" class="px-5 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold transition shadow-sm">
+                ▶ Mulai Latihan
+              </button>
+              <button onclick="stopBreathingExercise()" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+                ⏹ Hentikan
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-6">
+          <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Jurnal &amp; Tugas BK</span>
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">Catatan Refleksi Emosi Siswa</h2>
+                <p id="ref-active-identity" class="text-xs text-slate-500 mt-0.5">
+                  Dicatat sebagai: <strong>Siswa Kelas VIII</strong> • <button type="button" onclick="openStudentIdentityModal()" class="text-indigo-600 font-bold hover:underline">Ganti / Isi Identitas</button>
+                </p>
+              </div>
+              <div id="task-status-badge-container" class="px-3.5 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800">
+                ⏳ Tugas Belum Selesai (Kirim Refleksi)
+              </div>
+            </div>
+
+            <form id="reflection-form" onsubmit="handleSaveReflection(event)" class="space-y-4">
+              <div>
+                <label for="ref-situation" class="block text-xs font-bold text-slate-700 mb-1">1. Situasi / Pemicu Emosi</label>
+                <input id="ref-situation" type="text" required placeholder="Contoh: Saat nilai ulangan kurang sesuai harapan..." class="w-full rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-indigo-500 px-4 py-2.5 text-sm outline-none transition" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="ref-emotion" class="block text-xs font-bold text-slate-700 mb-1">2. Emosi yang Muncul</label>
+                  <select id="ref-emotion" class="w-full rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-indigo-500 px-4 py-2.5 text-sm outline-none transition">
+                    <option value="Kecewa">😔 Kecewa</option>
+                    <option value="Marah / Kesal">😠 Marah / Kesal</option>
+                    <option value="Cemas / Gugup">😟 Cemas / Gugup</option>
+                    <option value="Sedih">😢 Sedih</option>
+                    <option value="Senang / Bangga">😄 Senang / Bangga</option>
+                    <option value="Tenang / Lega">😌 Tenang / Lega</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="ref-step" class="block text-xs font-bold text-slate-700 mb-1">3. Langkah Pengelolaan yang Dipilih</label>
+                  <select id="ref-step" class="w-full rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-indigo-500 px-4 py-2.5 text-sm outline-none transition">
+                    <option value="1. Kenali Emosi">1. Kenali Emosi</option>
+                    <option value="2. Tenangkan Diri (Napas 4-4-4)">2. Tenangkan Diri (Napas 4-4-4)</option>
+                    <option value="3. Pahami Penyebabnya">3. Pahami Penyebabnya</option>
+                    <option value="4. Pilih Respons yang Tepat">4. Pilih Respons yang Tepat</option>
+                    <option value="5. Ungkapkan Perasaan dengan Baik">5. Ungkapkan Perasaan dengan Baik</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="ref-notes" class="block text-xs font-bold text-slate-700 mb-1">4. Catatan Refleksi &amp; Rencana Aksi</label>
+                <textarea id="ref-notes" rows="3" required placeholder="Tuliskan apa yang kamu pelajari dari kejadian ini..." class="w-full rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-indigo-500 px-4 py-2.5 text-sm outline-none transition"></textarea>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <span class="text-xs text-slate-400">Tugas otomatis tercatat selesai &amp; terkirim ke rekap guru</span>
+                <button type="submit" class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition shadow-sm">
+                  💾 Simpan Catatan &amp; Selesaikan Tugas
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-lg font-bold text-slate-900">Riwayat Refleksi Siswa Ini</h3>
+              <button onclick="clearCurrentStudentReflections()" class="text-xs font-bold text-rose-600 hover:underline">Hapus Riwayat Siswa Ini</button>
+            </div>
+            <div id="reflection-history-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MODE GURU & SPREADSHEET (HANYA MUNCUL DI MODE GURU) -->
+    <section id="tab-guru" class="tab-panel hidden space-y-8">
+      <div class="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white rounded-3xl p-6 sm:p-7 shadow-soft">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/20">
+              <span>👩‍🏫</span> Panel Guru Bimbingan &amp; Konseling
+            </span>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold mt-1">Rekap Seluruh Siswa &amp; Kontrol Materi</h1>
+            <p class="text-amber-50 text-xs sm:text-sm max-w-2xl">
+              Setiap siswa yang mengisi identitas baru otomatis terekap terpisah di bawah ini beserta progresnya.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <a id="teacher-sheet-external-btn" href="https://docs.google.com/spreadsheets/" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-2xl bg-white text-amber-800 hover:bg-amber-50 text-xs sm:text-sm font-bold transition shadow-sm">
+              ↗ Buka Spreadsheet
+            </a>
+            <button onclick="exportAllStudentsCSV()" class="px-4 py-2.5 rounded-2xl bg-slate-900/30 hover:bg-slate-900/45 text-white border border-white/30 text-xs sm:text-sm font-bold transition">
+              ⬇️ Unduh Rekap Semua Siswa (CSV)
+            </button>
+            <button onclick="setRoleMode('siswa')" class="px-4 py-2.5 rounded-2xl bg-slate-900/20 hover:bg-slate-900/35 text-white text-xs sm:text-sm font-bold transition">
+              ↩ Kembali ke Mode Siswa
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ringkasan Statistik Guru -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-card">
+          <span class="text-xs font-bold text-indigo-600 uppercase">Total Siswa Terekap</span>
+          <div id="guru-stat-total-students" class="font-display text-2xl font-bold text-slate-900 mt-1">0 Siswa</div>
+          <div class="text-xs text-slate-500 mt-0.5">Tercatat di sistem</div>
+        </div>
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-card">
+          <span class="text-xs font-bold text-emerald-600 uppercase">Tugas Selesai</span>
+          <div id="guru-stat-completed-tasks" class="font-display text-2xl font-bold text-slate-900 mt-1">0 Siswa</div>
+          <div class="text-xs text-slate-500 mt-0.5">Sudah mengirim refleksi</div>
+        </div>
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-card">
+          <span class="text-xs font-bold text-amber-600 uppercase">Status Materi Terbuka</span>
+          <div id="guru-stat-unlocked-media" class="font-display text-2xl font-bold text-slate-900 mt-1">4 / 4 Materi</div>
+          <div class="text-xs text-slate-500 mt-0.5">Dapat diakses siswa</div>
+        </div>
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-card">
+          <span class="text-xs font-bold text-purple-600 uppercase">Total Catatan Refleksi</span>
+          <div id="guru-stat-ref-count" class="font-display text-2xl font-bold text-slate-900 mt-1">0 Catatan</div>
+          <div class="text-xs text-slate-500 mt-0.5">Dari seluruh siswa</div>
+        </div>
+      </div>
+
+      <!-- PANEL KONTROL BUKA/TUTUP MATERI -->
+      <div class="bg-white rounded-3xl p-6 border border-amber-200/80 shadow-card space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Kontrol Akses Siswa</span>
+            <h2 class="font-display text-xl font-bold text-slate-900">Buka / Tutup Akses Materi Pembelajaran</h2>
+            <p class="text-xs text-slate-500">Klik tombol status untuk mengunci atau membuka materi bagi siswa secara langsung.</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="setAllMediaLock(false)" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">
+              🔓 Buka Semua
+            </button>
+            <button type="button" onclick="setAllMediaLock(true)" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+              🔒 Kunci Semua
+            </button>
+          </div>
+        </div>
+        <div id="teacher-media-lock-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+
+      <!-- TABEL REKAP PER IDENTITAS SISWA -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display text-xl font-bold text-slate-900">Rekap Progres Per Identitas Siswa</h2>
+            <p class="text-xs text-slate-500">Daftar seluruh siswa yang pernah mengisi identitas dan belajar di perangkat ini.</p>
+          </div>
+          <button onclick="exportAllStudentsCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">
+            ⬇️ Export Rekap Siswa (CSV)
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 text-xs">
+                <th class="py-2.5 pr-3 font-bold">Waktu Masuk</th>
+                <th class="py-2.5 pr-3 font-bold">Nama Siswa</th>
+                <th class="py-2.5 pr-3 font-bold">Kelas &amp; Absen</th>
+                <th class="py-2.5 pr-3 font-bold">Progres Modul</th>
+                <th class="py-2.5 pr-3 font-bold">Status Tugas</th>
+                <th class="py-2.5 pr-3 font-bold">Emosi Terakhir</th>
+                <th class="py-2.5 font-bold">Jumlah Refleksi</th>
+              </tr>
+            </thead>
+            <tbody id="teacher-students-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 space-y-6">
+          <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card space-y-4">
+            <h2 class="font-display text-xl font-bold text-slate-900">Pengaturan Spreadsheet Guru</h2>
+            <form id="teacher-sheet-form" onsubmit="saveTeacherSettings(event)" class="space-y-3.5">
+              <div>
+                <label for="input-spreadsheet-url" class="block text-xs font-bold text-slate-700 mb-1">URL Google Spreadsheet Rekap</label>
+                <input id="input-spreadsheet-url" type="url" required placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-amber-500" />
+              </div>
+
+              <div>
+                <label for="input-apps-script-url" class="block text-xs font-bold text-slate-700 mb-1">URL Google Apps Script Web App</label>
+                <input id="input-apps-script-url" type="url" required class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-amber-500" />
+              </div>
+
+              <div>
+                <label for="input-teacher-pin" class="block text-xs font-bold text-slate-700 mb-1">PIN Masuk Mode Guru</label>
+                <input id="input-teacher-pin" type="text" maxlength="12" required class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-amber-500" />
+              </div>
+
+              <button type="submit" class="w-full py-2.5 px-4 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold transition">
+                💾 Simpan Pengaturan Guru
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-6">
+          <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card space-y-4">
+            <div>
+              <h2 class="font-display text-xl font-bold text-slate-900">Rekap Detail Refleksi Semua Siswa</h2>
+              <p class="text-xs text-slate-500">Seluruh catatan refleksi yang dikirim oleh masing-masing siswa.</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500 text-xs">
+                    <th class="py-2.5 pr-3 font-bold">Tanggal</th>
+                    <th class="py-2.5 pr-3 font-bold">Siswa &amp; Kelas</th>
+                    <th class="py-2.5 pr-3 font-bold">Emosi</th>
+                    <th class="py-2.5 pr-3 font-bold">Langkah</th>
+                    <th class="py-2.5 font-bold">Situasi &amp; Refleksi</th>
+                  </tr>
+                </thead>
+                <tbody id="teacher-reflections-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ATUR LMS (HANYA MUNCUL DI MODE GURU) -->
+    <section id="tab-pengaturan" class="tab-panel hidden space-y-8">
+      <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Manajemen Konten &amp; Akses</span>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Atur Tautan &amp; Kunci Materi LMS</h1>
+          <p class="text-sm text-slate-500 mt-1">Guru dapat mengatur tautan media, mengunci/membuka akses materi, atau mereset data.</p>
+        </div>
+        <button onclick="resetDefaultLMS()" class="px-4 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-bold transition">
+          ↺ Reset Semua Data ke Awal
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Pengaturan Tautan -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card space-y-4">
+          <h2 class="font-display text-lg font-bold text-slate-900">Edit Tautan 4 Media Inti</h2>
+          <form id="links-form" onsubmit="saveMediaLinks(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tautan Infografis Interaktif</label>
+              <input id="link-input-infografis" type="url" required class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tautan E-Book Interaktif</label>
+              <input id="link-input-ebook" type="url" required class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tautan Simulasi Interaktif</label>
+              <input id="link-input-simulasi" type="url" required class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tautan Video Animasi (YouTube)</label>
+              <input id="link-input-video" type="url" required class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm outline-none" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-bold transition">
+              Perbarui Tautan Media
+            </button>
+          </form>
+        </div>
+
+        <!-- Pengaturan Kunci Materi -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card space-y-4">
+          <div>
+            <h2 class="font-display text-lg font-bold text-slate-900">Kontrol Buka / Tutup Materi</h2>
+            <p class="text-xs text-slate-500">Materi yang ditutup tidak akan bisa dibuka di Mode Siswa.</p>
+          </div>
+          <div id="settings-media-lock-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer Kontak RuangEmosi -->
+  <footer class="bg-white border-t border-slate-200/80 py-6 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🌈</span>
+            <span class="font-display text-base font-bold text-slate-900">RuangEmosi VIII</span>
+          </div>
+          <p class="text-xs text-slate-500">
+            Layanan Bimbingan &amp; Konseling SMP Kelas VIII • Ruang aman belajar mengenali dan mengelola emosi.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
+          <a href="mailto:halo.ruangemosi@bk-smp.sch.id" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold transition">
+            <span>✉️</span>
+            <span>halo.ruangemosi@bk-smp.sch.id</span>
+          </a>
+          <a href="https://www.tiktok.com/@ruangemosi.bk" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">
+            <span>🎵</span>
+            <span>TikTok: @ruangemosi.bk</span>
+          </a>
+          <a href="https://www.instagram.com/ruangemosi.id" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-700 font-semibold transition">
+            <span>📸</span>
+            <span>IG: @ruangemosi.id</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="border-t border-slate-100 pt-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
+        <p>© 2026 RuangEmosi VIII • Tim Bimbingan &amp; Konseling SMP</p>
+        <p>Butuh teman cerita? Hubungi Guru BK melalui email atau ruang konseling sekolah.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL IDENTITAS SISWA -->
+  <div id="student-identity-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl">🎓</span>
+          <div>
+            <h3 class="font-display text-lg font-bold text-slate-900">Identitas Siswa Baru</h3>
+            <p class="text-xs text-slate-500">Mengisi identitas baru akan memulai progres dari 0%</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeStudentIdentityModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs">✕</button>
+      </div>
+      <div class="rounded-2xl bg-indigo-50 border border-indigo-100 p-3 text-xs text-indigo-800">
+        💡 Data siswa sebelumnya tetap aman tersimpan di rekap guru. Siswa baru akan mulai bersih dari <strong>0%</strong>.
+      </div>
+      <form id="student-modal-form" onsubmit="handleSaveIdentityModal(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap / Panggilan *</label>
+          <input id="modal-student-name" type="text" required placeholder="Contoh: Raka Pratama" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-indigo-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kelas *</label>
+            <input id="modal-student-class" type="text" required placeholder="Contoh: VIII-A" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">No. Absen</label>
+            <input id="modal-student-absen" type="text" placeholder="Contoh: 09" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeStudentIdentityModal()" class="px-4 py-2 rounded-2xl bg-slate-100 text-slate-700 text-xs sm:text-sm font-bold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm">Mulai Belajar (0%)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PRATINJAU MEDIA -->
+  <div id="media-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-3 sm:p-6">
+    <div class="bg-white rounded-3xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-100 bg-slate-50/70">
+        <div class="min-w-0">
+          <h3 id="modal-media-title" class="font-display text-lg sm:text-xl font-bold text-slate-900 truncate">Pratinjau Media</h3>
+          <p id="modal-media-url" class="text-xs text-slate-500 truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="modal-external-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
+            ↗ Tab Baru
+          </a>
+          <button onclick="closeMediaPreview()" class="w-9 h-9 rounded-xl bg-slate-200/80 hover:bg-rose-100 hover:text-rose-600 text-slate-700 font-bold flex items-center justify-center transition">
+            ✕
+          </button>
+        </div>
+      </div>
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 bg-slate-100/60 flex flex-col gap-3">
+        <div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs text-emerald-800">
+          ✨ Modul ini telah otomatis tercatat <strong>Selesai</strong> pada progres belajarmu!
+        </div>
+        <div class="w-full h-[58vh] sm:h-[64vh] rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-inner">
+          <iframe id="modal-media-iframe" src="" title="Pratinjau Media" class="w-full h-full" allowfullscreen></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PIN MODE GURU -->
+  <div id="teacher-pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl">🔐</span>
+          <div>
+            <h3 class="font-display text-lg font-bold text-slate-900">Masuk Mode Guru</h3>
+            <p class="text-xs text-slate-500">Masukkan PIN untuk membuka panel &amp; kontrol guru</p>
+          </div>
+        </div>
+        <button onclick="closeTeacherPinModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs">✕</button>
+      </div>
+      <form onsubmit="submitTeacherPin(event)" class="space-y-3">
+        <div>
+          <label for="teacher-pin-input" class="block text-xs font-bold text-slate-700 mb-1">Masukkan PIN Guru</label>
+          <input id="teacher-pin-input" type="password" required placeholder="PIN Default: 1234" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-amber-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeTeacherPinModal()" class="px-4 py-2 rounded-2xl bg-slate-100 text-slate-700 text-xs sm:text-sm font-bold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold">Buka Mode Guru</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    const STORAGE_KEY = 'ruang_emosi_viii_lms_v6';
+    const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxNjZoxV8pM2CjH0UbgoMWgoF-KmECn92TzMZ4NC3Mb_0Dp4EM9n8-s2QWtNcEtp5ezBQ/exec';
+
+    const BASE_MODULES = [
+      { id: 'mod-1', title: 'Modul 1: Infografis 5 Langkah Mengelola Emosi', tag: 'Infografis', description: 'Memahami alur dari mengenali emosi hingga mengungkapkan perasaan dengan baik.', completed: false, mediaKey: 'infografis' },
+      { id: 'mod-2', title: 'Modul 2: E-Book Mengenali Dunia & Cermin Diri Emosi', tag: 'E-Book', description: 'Membaca bab pengenalan emosi, penyebab, cermin diri, dan studi kasus Andi & Budi.', completed: false, mediaKey: 'ebook' },
+      { id: 'mod-3', title: 'Modul 3: Simulasi Interaktif & Latihan Tugas', tag: 'Simulasi', description: 'Berlatih mengambil keputusan yang tepat pada situasi emosional remaja.', completed: false, mediaKey: 'simulasi' },
+      { id: 'mod-4', title: 'Modul 4: Menonton Video Animasi & Catatan Poin Penting', tag: 'Video Animasi', description: 'Menyaksikan tayangan animasi BK dan merangkum pesan utama pengelolaan emosi.', completed: false, mediaKey: 'video' }
+    ];
+
+    function createFreshStudentRecord(name = 'Siswa Kelas VIII', classLabel = 'SMP Negeri • Ruang BK', absen = '', identitySet = false) {
+      return {
+        id: identitySet ? `stu-${Date.now()}-${Math.random().toString(36).slice(2, 6)}` : 'guest-default',
+        createdAt: new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        name,
+        classLabel,
+        absen,
+        identitySet,
+        modules: structuredClone(BASE_MODULES),
+        moodToday: null,
+        taskCompleted: false,
+        reflections: []
+      };
+    }
+
+    const DEFAULT_STATE = {
+      roleMode: 'siswa',
+      teacherUnlocked: false,
+      teacher: {
+        pin: '1234',
+        spreadsheetUrl: 'https://docs.google.com/spreadsheets/',
+        appsScriptUrl: DEFAULT_APPS_SCRIPT_URL
+      },
+      media: {
+        infografis: { id: 'infografis', title: 'Infografis Interaktif', subtitle: '5 Langkah Mengelola Emosi', badge: '5 Langkah', emoji: '📊', accentBg: 'bg-sky-50', accentText: 'text-sky-700', btnBg: 'bg-sky-600 hover:bg-sky-700', url: 'https://ghostbby.github.io/INFOGRAFIS-INTERAKTIF/', description: 'Kenali Emosi, Tenangkan Diri, Pahami Penyebabnya, Pilih Respons yang Tepat, Ungkapkan Perasaan dengan Baik.', locked: false },
+        ebook: { id: 'ebook', title: 'E-Book Interaktif', subtitle: '7 Bab Dunia Emosi Remaja', badge: '7 Bab', emoji: '📘', accentBg: 'bg-purple-50', accentText: 'text-purple-700', btnBg: 'bg-purple-600 hover:bg-purple-700', url: 'https://ghostbby.github.io/EBOOK-INTERAKTIF/', description: 'Mengenal Dunia Emosi, Penyebab Munculnya Emosi, Cermin Diri, 5 Cara Mengelola Emosi, Studi Kasus Andi & Budi, Kuis, Refleksi.', locked: false },
+        simulasi: { id: 'simulasi', title: 'Simulasi Interaktif', subtitle: 'Latihan Situasi & Respons', badge: 'Interaktif', emoji: '🎮', accentBg: 'bg-emerald-50', accentText: 'text-emerald-700', btnBg: 'bg-emerald-600 hover:bg-emerald-700', url: 'https://ghostbby.github.io/WEB-GAME-SIMULASI-NEW/', description: 'Uji pilihan sikap saat menghadapi tantangan emosi sehari-hari dan selesaikan latihan tugas BK.', locked: false },
+        video: { id: 'video', title: 'Video Animasi', subtitle: 'Cerita & Pesan Emosi', badge: 'YouTube', emoji: '🎬', accentBg: 'bg-rose-50', accentText: 'text-rose-700', btnBg: 'bg-rose-600 hover:bg-rose-700', url: 'https://youtu.be/MY5Ar9YfheY?si=tDMKwQ6jA8ptMIg0', description: 'Tonton animasi singkat tentang mengenali perasaan dan mengelolanya dengan cara yang sehat.', locked: false }
+      },
+      activeStudentId: 'guest-default',
+      students: {
+        'guest-default': createFreshStudentRecord()
+      }
+    };
+
+    let lmsState = loadState();
+    let breathTimer = null;
+    let breathRunning = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        const savedTeacher = { ...DEFAULT_STATE.teacher, ...(parsed.teacher || {}) };
+        if (!savedTeacher.appsScriptUrl) savedTeacher.appsScriptUrl = DEFAULT_APPS_SCRIPT_URL;
+
+        const mergedMedia = structuredClone(DEFAULT_STATE.media);
+        if (parsed.media) {
+          Object.keys(mergedMedia).forEach(k => {
+            if (parsed.media[k]) {
+              mergedMedia[k] = { ...mergedMedia[k], ...parsed.media[k] };
+            }
+          });
+        }
+
+        const students = parsed.students && Object.keys(parsed.students).length
+          ? parsed.students
+          : { 'guest-default': createFreshStudentRecord() };
+
+        const activeId = parsed.activeStudentId && students[parsed.activeStudentId]
+          ? parsed.activeStudentId
+          : Object.keys(students)[0];
+
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          roleMode: 'siswa',
+          teacherUnlocked: false,
+          teacher: savedTeacher,
+          media: mergedMedia,
+          activeStudentId: activeId,
+          students
+        };
+      } catch (err) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(lmsState));
+      } catch (err) {}
+    }
+
+    function getActiveStudent() {
+      if (!lmsState.students[lmsState.activeStudentId]) {
+        lmsState.students['guest-default'] = createFreshStudentRecord();
+        lmsState.activeStudentId = 'guest-default';
+      }
+      return lmsState.students[lmsState.activeStudentId];
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colorMap = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', info: 'bg-slate-900 text-white' };
+      toast.className = `${colorMap[type] || colorMap.info} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 pointer-events-auto transition-all`;
+      toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 250);
+      }, 3000);
+    }
+
+    function escapeHTML(str = '') {
+      return String(str).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;');
+    }
+
+    function formatStudentSummary(stu) {
+      const parts = [stu.name || 'Siswa Kelas VIII'];
+      if (stu.classLabel) parts.push(stu.classLabel);
+      if (stu.absen) parts.push(`Absen ${stu.absen}`);
+      return parts.join(' • ');
+    }
+
+    function getStudentProgressInfo(stu) {
+      const total = stu.modules.length;
+      const done = stu.modules.filter(m => m.completed).length;
+      const percent = Math.round((done / total) * 100);
+      return { total, done, percent };
+    }
+
+    // --- IDENTITAS SISWA BARU (RESET PROGRES KE 0% & REKAP OTOMATIS) ---
+    function openStudentIdentityModal() {
+      document.getElementById('modal-student-name').value = '';
+      document.getElementById('modal-student-class').value = '';
+      document.getElementById('modal-student-absen').value = '';
+      const modal = document.getElementById('student-identity-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      setTimeout(() => document.getElementById('modal-student-name').focus(), 50);
+    }
+
+    function closeStudentIdentityModal() {
+      const modal = document.getElementById('student-identity-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+
+    function handleSaveIdentityModal(event) {
+      event.preventDefault();
+      const name = document.getElementById('modal-student-name').value.trim();
+      const classLabel = document.getElementById('modal-student-class').value.trim();
+      const absen = document.getElementById('modal-student-absen').value.trim();
+      if (!name || !classLabel) return;
+
+      const newStudent = createFreshStudentRecord(name, classLabel, absen, true);
+      lmsState.students[newStudent.id] = newStudent;
+      lmsState.activeStudentId = newStudent.id;
+
+      saveState();
+      closeStudentIdentityModal();
+      renderAll();
+
+      syncToAppsScript({
+        eventType: 'IDENTITAS_BARU',
+        date: newStudent.createdAt,
+        studentName: newStudent.name,
+        studentClass: newStudent.classLabel,
+        studentAbsen: newStudent.absen,
+        studentSummary: formatStudentSummary(newStudent),
+        progress: '0% (0/4)',
+        taskStatus: 'Belum Selesai',
+        situation: '-',
+        emotion: '-',
+        step: '-',
+        notes: 'Siswa baru mulai masuk LMS (0%)'
+      });
+
+      showToast(`Halo ${name}! Identitas baru terekap & progres dimulai dari 0%.`, 'success');
+    }
+
+    // --- KONTROL BUKA/TUTUP MATERI OLEH GURU ---
+    function toggleMediaLock(mediaKey) {
+      if (!lmsState.media[mediaKey]) return;
+      lmsState.media[mediaKey].locked = !lmsState.media[mediaKey].locked;
+      saveState();
+      renderAll();
+      const statusText = lmsState.media[mediaKey].locked ? 'DIKUNCI (Siswa tidak bisa buka)' : 'DIBUKA (Siswa bisa akses)';
+      showToast(`${lmsState.media[mediaKey].title} sekarang ${statusText}.`, 'info');
+    }
+
+    function setAllMediaLock(lockState) {
+      Object.keys(lmsState.media).forEach(k => {
+        lmsState.media[k].locked = lockState;
+      });
+      saveState();
+      renderAll();
+      showToast(lockState ? 'Semua materi dikunci untuk siswa.' : 'Semua materi dibuka untuk siswa.', 'success');
+    }
+
+    // --- MODE GURU ---
+    function requestTeacherMode() {
+      if (lmsState.teacherUnlocked) {
+        setRoleMode('guru');
+        return;
+      }
+      const modal = document.getElementById('teacher-pin-modal');
+      document.getElementById('teacher-pin-input').value = '';
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      setTimeout(() => document.getElementById('teacher-pin-input').focus(), 50);
+    }
+
+    function closeTeacherPinModal() {
+      const modal = document.getElementById('teacher-pin-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+
+    function submitTeacherPin(event) {
+      event.preventDefault();
+      const entered = document.getElementById('teacher-pin-input').value.trim();
+      const expected = String(lmsState.teacher.pin || '1234');
+      if (entered === expected) {
+        lmsState.teacherUnlocked = true;
+        lmsState.roleMode = 'guru';
+        closeTeacherPinModal();
+        renderAll();
+        switchTab('guru');
+        showToast('Selamat datang di Mode Guru!', 'success');
+      } else {
+        showToast('PIN Guru salah!', 'error');
+      }
+    }
+
+    function setRoleMode(mode) {
+      if (mode === 'guru' && !lmsState.teacherUnlocked) {
+        requestTeacherMode();
+        return;
+      }
+      lmsState.roleMode = mode;
+      if (mode === 'siswa') {
+        lmsState.teacherUnlocked = false;
+      }
+      renderAll();
+      if (mode === 'guru') {
+        switchTab('guru');
+      } else {
+        switchTab('dashboard');
+        showToast('Beralih ke Mode Siswa.', 'info');
+      }
+    }
+
+    function renderRoleUI() {
+      const isGuru = lmsState.roleMode === 'guru' && lmsState.teacherUnlocked;
+      const badge = document.getElementById('role-badge');
+      const btnSiswa = document.getElementById('btn-mode-siswa');
+      const btnGuru = document.getElementById('btn-mode-guru');
+      const tabGuru = document.getElementById('nav-tab-guru');
+      const tabPengaturan = document.getElementById('nav-tab-pengaturan');
+      const identityBanner = document.getElementById('student-identity-banner');
+      const studentPill = document.getElementById('student-profile-pill');
+
+      if (isGuru) {
+        badge.textContent = 'Mode Guru';
+        badge.className = 'px-2.5 py-0.5 text-xs font-bold rounded-full bg-amber-100 text-amber-800';
+        btnGuru.className = 'px-3 py-1.5 rounded-xl text-xs font-bold transition bg-amber-600 text-white shadow-sm';
+        btnSiswa.className = 'px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-indigo-700';
+        tabGuru.classList.remove('hidden');
+        tabPengaturan.classList.remove('hidden');
+        if (identityBanner) identityBanner.classList.add('hidden');
+        if (studentPill) studentPill.classList.add('hidden');
+      } else {
+        badge.textContent = 'Mode Siswa';
+        badge.className = 'px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700';
+        btnSiswa.className = 'px-3 py-1.5 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow-sm';
+        btnGuru.className = 'px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-amber-700';
+        tabGuru.classList.add('hidden');
+        tabPengaturan.classList.add('hidden');
+        if (identityBanner) identityBanner.classList.remove('hidden');
+        if (studentPill) studentPill.classList.remove('hidden');
+      }
+    }
+
+    function switchTab(tabName) {
+      if ((tabName === 'guru' || tabName === 'pengaturan') && (!lmsState.teacherUnlocked || lmsState.roleMode !== 'guru')) {
+        requestTeacherMode();
+        return;
+      }
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tabName}`));
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        if (btn.dataset.tab === 'guru') {
+          btn.className = isActive
+            ? 'nav-tab flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-amber-600 text-white shadow-sm'
+            : 'nav-tab flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100';
+        } else {
+          btn.className = isActive
+            ? 'nav-tab flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-indigo-600 text-white shadow-sm'
+            : 'nav-tab flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700';
+        }
+      });
+      renderRoleUI();
+      if (tabName === 'guru' || tabName === 'pengaturan') renderTeacherPanel();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderAll() {
+      renderRoleUI();
+      renderProfile();
+      renderProgressStats();
+      renderMoodWidgets();
+      renderDashboardMediaCards();
+      renderMediaTabArticles();
+      renderModuleChecklist();
+      renderReflections();
+      renderTeacherPanel();
+    }
+
+    function renderProfile() {
+      const stu = getActiveStudent();
+      document.getElementById('header-student-name').textContent = stu.name;
+      document.getElementById('header-student-class').textContent = `${stu.classLabel}${stu.absen ? ` • Absen ${stu.absen}` : ''}`;
+      document.getElementById('identity-status-chip').textContent = stu.identitySet ? 'Sudah terisi' : 'Belum dilengkapi';
+      document.getElementById('identity-status-chip').className = stu.identitySet
+        ? 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700'
+        : 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800';
+      document.getElementById('identity-banner-summary').textContent = formatStudentSummary(stu);
+      document.getElementById('ref-active-identity').innerHTML = `Dicatat sebagai: <strong>${escapeHTML(formatStudentSummary(stu))}</strong> • <button type="button" onclick="openStudentIdentityModal()" class="text-indigo-600 font-bold hover:underline">Ganti / Isi Identitas Baru</button>`;
+    }
+
+    function renderProgressStats() {
+      const stu = getActiveStudent();
+      const { total, done, percent } = getStudentProgressInfo(stu);
+
+      document.getElementById('stat-modules-percent').textContent = `${percent}%`;
+      document.getElementById('stat-modules-detail').textContent = `${done} dari ${total} modul selesai`;
+      document.getElementById('stat-modules-bar').style.width = `${percent}%`;
+      document.getElementById('checklist-counter').textContent = `${done}/${total} Selesai`;
+
+      const isTaskDone = Boolean(stu.taskCompleted);
+      document.getElementById('stat-task-badge').textContent = isTaskDone ? 'Selesai' : 'Belum Selesai';
+      document.getElementById('stat-task-badge').className = isTaskDone
+        ? 'font-display text-2xl sm:text-3xl font-bold text-emerald-600 mt-1'
+        : 'font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1';
+      document.getElementById('stat-task-detail').textContent = isTaskDone
+        ? 'Tugas refleksi telah dikirim & direkap.'
+        : 'Kirim catatan refleksi untuk menandai selesai';
+      document.getElementById('stat-reflection-count').textContent = `${stu.reflections.length} catatan refleksi tersimpan`;
+
+      const taskBadgeContainer = document.getElementById('task-status-badge-container');
+      if (taskBadgeContainer) {
+        if (isTaskDone) {
+          taskBadgeContainer.className = 'px-3.5 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800';
+          taskBadgeContainer.innerHTML = '✅ Tugas Selesai (Terekap)';
+        } else {
+          taskBadgeContainer.className = 'px-3.5 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800';
+          taskBadgeContainer.innerHTML = '⏳ Tugas Belum Selesai (Kirim Refleksi)';
+        }
+      }
+    }
+
+    function renderMoodWidgets() {
+      const stu = getActiveStudent();
+      const mood = stu.moodToday;
+      if (!mood) {
+        document.getElementById('dash-mood-time').textContent = 'Belum dicek';
+        document.getElementById('dash-current-mood').innerHTML = `
+          <span class="text-3xl">🙂</span>
+          <div>
+            <div class="font-bold text-sm">Siap Memulai Hari</div>
+            <div class="text-xs text-indigo-100">Pilih emoji perasaanmu di bawah</div>
+          </div>
+        `;
+        document.getElementById('stat-mood-label').textContent = 'Belum Cek';
+        document.getElementById('stat-mood-desc').textContent = 'Pantau kondisi hatimu setiap hari';
+        document.getElementById('stat-mood-emoji').textContent = '🌤️';
+        document.getElementById('mood-status-box').textContent = 'Status emosi terakhir belum tercatat. Pilih salah satu emosi di atas.';
+        return;
+      }
+      document.getElementById('dash-mood-time').textContent = mood.time;
+      document.getElementById('dash-current-mood').innerHTML = `
+        <span class="text-3xl">${escapeHTML(mood.emoji)}</span>
+        <div>
+          <div class="font-bold text-sm">Merasa ${escapeHTML(mood.label)}</div>
+          <div class="text-xs text-indigo-100">${escapeHTML(mood.note)}</div>
+        </div>
+      `;
+      document.getElementById('stat-mood-label').textContent = mood.label;
+      document.getElementById('stat-mood-desc').textContent = `${mood.note} (${mood.time})`;
+      document.getElementById('stat-mood-emoji').textContent = mood.emoji;
+      document.getElementById('mood-status-box').innerHTML = `
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">${escapeHTML(mood.emoji)}</span>
+          <div>
+            <div class="font-bold text-slate-900">Emosi Terkini: ${escapeHTML(mood.label)}</div>
+            <div class="text-xs text-slate-600">${escapeHTML(mood.note)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDashboardMediaCards() {
+      const isGuru = lmsState.roleMode === 'guru' && lmsState.teacherUnlocked;
+      const grid = document.getElementById('dashboard-media-grid');
+      grid.innerHTML = Object.keys(lmsState.media).map(key => {
+        const item = lmsState.media[key];
+        const isLockedForStudent = item.locked && !isGuru;
+
+        return `
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border ${isLockedForStudent ? 'border-slate-200 bg-slate-50/70' : 'border-slate-200/80'} shadow-card flex flex-col justify-between gap-4 relative">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-2xl ${isLockedForStudent ? 'bg-slate-200 text-slate-500' : `${item.accentBg} ${item.accentText}`} flex items-center justify-center text-2xl shrink-0">
+                    ${isLockedForStudent ? '🔒' : item.emoji}
+                  </div>
+                  <div>
+                    <h3 class="font-display text-xl font-bold ${isLockedForStudent ? 'text-slate-500' : 'text-slate-900'}">${escapeHTML(item.title)}</h3>
+                    <p class="text-xs font-semibold text-slate-500">${escapeHTML(item.subtitle)}</p>
+                  </div>
+                </div>
+                ${isLockedForStudent
+                  ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">🔒 Dikunci Guru</span>`
+                  : `<span class="px-2.5 py-1 rounded-full text-xs font-bold ${item.accentBg} ${item.accentText}">${escapeHTML(item.badge)}</span>`
+                }
+              </div>
+              <p class="text-xs sm:text-sm ${isLockedForStudent ? 'text-slate-400' : 'text-slate-600'} leading-relaxed">${escapeHTML(item.description)}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-100">
+              ${isLockedForStudent ? `
+                <button type="button" onclick="showToast('Materi ini sedang dikunci oleh guru. Tunggu guru membukanya ya!', 'error')" class="w-full px-4 py-2.5 rounded-2xl bg-slate-200 text-slate-500 text-xs sm:text-sm font-bold cursor-not-allowed">
+                  🔒 Materi Ditutup Sementara oleh Guru
+                </button>
+              ` : `
+                <button onclick="openMediaPreview('${key}')" class="flex-1 min-w-[140px] px-4 py-2.5 rounded-2xl ${item.btnBg} text-white text-xs sm:text-sm font-bold transition shadow-sm">
+                  👁️ Pratinjau Embed
+                </button>
+                <a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer" onclick="markModuleDoneByKey('${key}')" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition">
+                  ↗ Buka Link
+                </a>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMediaTabArticles() {
+      const isGuru = lmsState.roleMode === 'guru' && lmsState.teacherUnlocked;
+      const container = document.getElementById('media-tab-articles-container');
+      container.innerHTML = Object.keys(lmsState.media).map((key, idx) => {
+        const item = lmsState.media[key];
+        const isLockedForStudent = item.locked && !isGuru;
+
+        return `
+          <article id="sec-${key}" class="bg-white rounded-3xl p-6 sm:p-7 border ${isLockedForStudent ? 'border-slate-200 bg-slate-50/70' : 'border-slate-200/80'} shadow-card space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex items-start sm:items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl ${isLockedForStudent ? 'bg-slate-200 text-slate-500' : `${item.accentBg} ${item.accentText}`} flex items-center justify-center text-2xl shrink-0">
+                  ${isLockedForStudent ? '🔒' : item.emoji}
+                </div>
+                <div>
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isLockedForStudent ? 'bg-rose-100 text-rose-700' : `${item.accentBg} ${item.accentText}`}">
+                    ${isLockedForStudent ? '🔒 Dikunci Guru' : `Media ${idx + 1} • ${escapeHTML(item.subtitle)}`}
+                  </span>
+                  <h2 class="font-display text-2xl font-bold ${isLockedForStudent ? 'text-slate-500' : 'text-slate-900'} mt-1">${escapeHTML(item.title)}</h2>
+                  <p class="text-xs sm:text-sm text-slate-500 mt-0.5">${escapeHTML(item.description)}</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2.5 shrink-0">
+                ${isLockedForStudent ? `
+                  <button type="button" onclick="showToast('Materi ini belum dibuka oleh guru.', 'error')" class="px-4 py-2.5 rounded-2xl bg-slate-200 text-slate-500 text-xs sm:text-sm font-bold cursor-not-allowed">
+                    🔒 Belum Dibuka Guru
+                  </button>
+                ` : `
+                  <button onclick="openMediaPreview('${key}')" class="px-4 py-2 rounded-2xl ${item.btnBg} text-white text-xs sm:text-sm font-bold transition shadow-sm">
+                    👁️ Pratinjau Embed / Modal
+                  </button>
+                  <a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer" onclick="markModuleDoneByKey('${key}')" class="px-4 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition">
+                    ↗ Buka Tab Baru
+                  </a>
+                `}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderModuleChecklist() {
+      const stu = getActiveStudent();
+      const isGuru = lmsState.roleMode === 'guru' && lmsState.teacherUnlocked;
+      const container = document.getElementById('dashboard-module-checklist');
+      container.innerHTML = stu.modules.map(mod => {
+        const mediaObj = lmsState.media[mod.mediaKey];
+        const isLocked = mediaObj && mediaObj.locked && !isGuru;
+
+        return `
+          <div class="flex items-center justify-between gap-3 py-3 px-2 rounded-xl">
+            <div class="flex items-center gap-3">
+              <span class="text-xl">${mod.completed ? '✅' : (isLocked ? '🔒' : '⏳')}</span>
+              <div>
+                <div class="text-sm font-bold ${mod.completed ? 'text-slate-900' : 'text-slate-600'}">${escapeHTML(mod.title)}</div>
+                <div class="text-xs text-slate-500">${escapeHTML(mod.description)}</div>
+              </div>
+            </div>
+            ${mod.completed
+              ? `<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 shrink-0">Selesai</span>`
+              : (isLocked
+                  ? `<span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 shrink-0">Dikunci Guru</span>`
+                  : `<span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 shrink-0">Belum Dibuka</span>`)
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderReflections() {
+      const stu = getActiveStudent();
+      const list = document.getElementById('reflection-history-list');
+      if (!stu.reflections.length) {
+        list.innerHTML = `<div class="rounded-2xl bg-slate-50 border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500">Belum ada catatan refleksi untuk siswa ini. Kirim catatan di atas untuk menandai tugas selesai.</div>`;
+        return;
+      }
+      list.innerHTML = stu.reflections.map(item => `
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-indigo-700">${escapeHTML(item.emotion)} • ${escapeHTML(item.step)}</span>
+            <span class="text-slate-400">${escapeHTML(item.date)}</span>
+          </div>
+          <p class="text-xs font-bold text-slate-800">Situasi: ${escapeHTML(item.situation)}</p>
+          <p class="text-xs text-slate-600">${escapeHTML(item.notes)}</p>
+        </div>
+      `).join('');
+    }
+
+    function openMediaPreview(mediaKey) {
+      const item = lmsState.media[mediaKey];
+      const isGuru = lmsState.roleMode === 'guru' && lmsState.teacherUnlocked;
+      if (!item) return;
+
+      if (item.locked && !isGuru) {
+        showToast('Materi ini sedang dikunci oleh guru!', 'error');
+        return;
+      }
+
+      markModuleDoneByKey(mediaKey);
+
+      const modal = document.getElementById('media-preview-modal');
+      document.getElementById('modal-media-title').textContent = `Pratinjau: ${item.title}`;
+      document.getElementById('modal-media-url').textContent = item.url;
+      document.getElementById('modal-external-link').href = item.url;
+      document.getElementById('modal-media-iframe').src = mediaKey === 'video' ? 'https://www.youtube.com/embed/MY5Ar9YfheY' : item.url;
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function markModuleDoneByKey(mediaKey) {
+      const item = lmsState.media[mediaKey];
+      const isGuru = lmsState.roleMode === 'guru' && lmsState.teacherUnlocked;
+      if (item && item.locked && !isGuru) return;
+
+      const stu = getActiveStudent();
+      const targetMod = stu.modules.find(m => m.mediaKey === mediaKey);
+      if (targetMod && !targetMod.completed) {
+        targetMod.completed = true;
+        saveState();
+        renderAll();
+        showToast(`Modul "${targetMod.title}" otomatis tercatat Selesai!`, 'success');
+      }
+    }
+
+    function closeMediaPreview() {
+      const modal = document.getElementById('media-preview-modal');
+      document.getElementById('modal-media-iframe').src = '';
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+
+    function handleSaveReflection(event) {
+      event.preventDefault();
+      const situation = document.getElementById('ref-situation').value.trim();
+      const emotion = document.getElementById('ref-emotion').value;
+      const step = document.getElementById('ref-step').value;
+      const notes = document.getElementById('ref-notes').value.trim();
+      if (!situation || !notes) return;
+
+      const stu = getActiveStudent();
+      const { total, done, percent } = getStudentProgressInfo(stu);
+
+      const entry = {
+        id: `ref-${Date.now()}`,
+        studentId: stu.id,
+        date: new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        studentName: stu.name,
+        studentClass: stu.classLabel,
+        studentAbsen: stu.absen || '',
+        studentSummary: formatStudentSummary(stu),
+        progress: `${percent}% (${done}/${total})`,
+        taskStatus: 'Selesai',
+        situation, emotion, step, notes
+      };
+
+      stu.reflections.unshift(entry);
+      stu.taskCompleted = true;
+      saveState();
+      renderAll();
+      syncToAppsScript(entry);
+      event.target.reset();
+      showToast('Catatan refleksi disimpan & terkirim ke Spreadsheet Guru!', 'success');
+    }
+
+    function clearCurrentStudentReflections() {
+      const stu = getActiveStudent();
+      stu.reflections = [];
+      stu.taskCompleted = false;
+      saveState();
+      renderAll();
+      showToast('Riwayat refleksi siswa ini dihapus.', 'info');
+    }
+
+    function syncToAppsScript(payload) {
+      const endpoint = (lmsState.teacher.appsScriptUrl || DEFAULT_APPS_SCRIPT_URL).trim();
+      if (!endpoint) return;
+      fetch(endpoint, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    }
+
+    function quickSelectMood(label, emoji, note) {
+      const stu = getActiveStudent();
+      const now = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      stu.moodToday = { label, emoji, note, time: `Pukul ${now}` };
+      saveState();
+      renderMoodWidgets();
+      renderTeacherPanel();
+      showToast(`Emosi hari ini dicatat: ${emoji} ${label}`, 'success');
+    }
+    function saveDetailedMood(label, emoji, note) { quickSelectMood(label, emoji, note); }
+
+    function saveTeacherSettings(event) {
+      event.preventDefault();
+      lmsState.teacher.spreadsheetUrl = document.getElementById('input-spreadsheet-url').value.trim();
+      lmsState.teacher.appsScriptUrl = document.getElementById('input-apps-script-url').value.trim() || DEFAULT_APPS_SCRIPT_URL;
+      lmsState.teacher.pin = document.getElementById('input-teacher-pin').value.trim() || '1234';
+      saveState();
+      renderTeacherPanel();
+      showToast('Pengaturan Spreadsheet & PIN Guru tersimpan!', 'success');
+    }
+
+    function saveMediaLinks(event) {
+      event.preventDefault();
+      lmsState.media.infografis.url = document.getElementById('link-input-infografis').value.trim();
+      lmsState.media.ebook.url = document.getElementById('link-input-ebook').value.trim();
+      lmsState.media.simulasi.url = document.getElementById('link-input-simulasi').value.trim();
+      lmsState.media.video.url = document.getElementById('link-input-video').value.trim();
+      saveState();
+      renderAll();
+      showToast('Tautan media berhasil diperbarui!', 'success');
+    }
+
+    function getAllRecordedStudents() {
+      const all = Object.values(lmsState.students);
+      const named = all.filter(s => s.identitySet);
+      return named.length > 0 ? named : all;
+    }
+
+    function exportAllStudentsCSV() {
+      const headers = ['Waktu Masuk', 'Nama Siswa', 'Kelas', 'No. Absen', 'Progres Modul', 'Status Tugas', 'Emosi Terakhir', 'Jumlah Refleksi', 'Catatan Refleksi Terbaru'];
+      const studentsList = getAllRecordedStudents();
+
+      const rows = studentsList.map(stu => {
+        const { total, done, percent } = getStudentProgressInfo(stu);
+        const prog = `${percent}% (${done}/${total})`;
+        const task = stu.taskCompleted ? 'Selesai' : 'Belum Selesai';
+        const moodStr = stu.moodToday ? `${stu.moodToday.label} (${stu.moodToday.time})` : 'Belum dicek';
+        const latestRef = stu.reflections[0] ? `[${stu.reflections[0].emotion}] ${stu.reflections[0].situation}: ${stu.reflections[0].notes}` : '-';
+        return [stu.createdAt, stu.name, stu.classLabel, stu.absen || '-', prog, task, moodStr, stu.reflections.length, latestRef];
+      });
+
+      const csvContent = [headers, ...rows].map(row => row.map(cell => `"${String(cell || '').replaceAll('"', '""')}"`).join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `rekap-semua-siswa-ruangemosi-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast('File CSV rekap seluruh siswa berhasil diunduh!', 'success');
+    }
+
+    function renderTeacherPanel() {
+      const sheetUrl = lmsState.teacher.spreadsheetUrl || 'https://docs.google.com/spreadsheets/';
+      document.getElementById('teacher-sheet-external-btn').href = sheetUrl;
+
+      const studentsList = getAllRecordedStudents();
+      const namedCount = Object.values(lmsState.students).filter(s => s.identitySet).length;
+      const completedTasksCount = studentsList.filter(s => s.taskCompleted).length;
+      const unlockedCount = Object.values(lmsState.media).filter(m => !m.locked).length;
+      const allReflections = Object.values(lmsState.students).flatMap(s => s.reflections);
+
+      document.getElementById('guru-stat-total-students').textContent = `${namedCount} Siswa`;
+      document.getElementById('guru-stat-completed-tasks').textContent = `${completedTasksCount} Siswa`;
+      document.getElementById('guru-stat-unlocked-media').textContent = `${unlockedCount} / 4 Materi`;
+      document.getElementById('guru-stat-ref-count').textContent = `${allReflections.length} Catatan`;
+
+      // Render Kartu Kontrol Buka/Tutup Materi di Tab Guru
+      const lockGrid = document.getElementById('teacher-media-lock-grid');
+      if (lockGrid) {
+        lockGrid.innerHTML = Object.keys(lmsState.media).map(key => {
+          const item = lmsState.media[key];
+          return `
+            <div class="rounded-2xl p-4 border ${item.locked ? 'border-rose-200 bg-rose-50/40' : 'border-emerald-200 bg-emerald-50/40'} flex flex-col justify-between gap-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xl">${item.emoji}</span>
+                  <div>
+                    <div class="text-xs font-bold text-slate-900">${escapeHTML(item.title)}</div>
+                    <div class="text-[11px] text-slate-500">${item.locked ? 'Tertutup untuk siswa' : 'Terbuka untuk siswa'}</div>
+                  </div>
+                </div>
+              </div>
+              <button type="button" onclick="toggleMediaLock('${key}')" class="w-full py-2 px-3 rounded-xl text-xs font-bold transition shadow-sm ${item.locked ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">
+                ${item.locked ? '🔒 Terkunci (Klik untuk Buka)' : '🔓 Terbuka (Klik untuk Kunci)'}
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Kontrol Kunci Materi di Tab Pengaturan
+      const settingsLockList = document.getElementById('settings-media-lock-list');
+      if (settingsLockList) {
+        settingsLockList.innerHTML = Object.keys(lmsState.media).map(key => {
+          const item = lmsState.media[key];
+          return `
+            <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl">${item.emoji}</span>
+                <div>
+                  <div class="text-sm font-bold text-slate-900">${escapeHTML(item.title)}</div>
+                  <div class="text-xs text-slate-500">${item.locked ? 'Status: Dikunci (Siswa tidak dapat membuka)' : 'Status: Terbuka (Siswa dapat mengakses)'}</div>
+                </div>
+              </div>
+              <button type="button" onclick="toggleMediaLock('${key}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${item.locked ? 'bg-rose-100 text-rose-700 hover:bg-rose-200' : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'}">
+                ${item.locked ? '🔒 Dikunci' : '🔓 Terbuka'}
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Tabel Rekap Per Identitas Siswa
+      const studentsTbody = document.getElementById('teacher-students-tbody');
+      if (studentsTbody) {
+        studentsTbody.innerHTML = studentsList.slice().reverse().map(stu => {
+          const { total, done, percent } = getStudentProgressInfo(stu);
+          return `
+            <tr>
+              <td class="py-3 pr-3 text-xs text-slate-500 whitespace-nowrap">${escapeHTML(stu.createdAt)}</td>
+              <td class="py-3 pr-3 font-bold text-slate-800">${escapeHTML(stu.name)}</td>
+              <td class="py-3 pr-3 text-xs text-slate-700">${escapeHTML(stu.classLabel)}${stu.absen ? ` • Absen ${escapeHTML(stu.absen)}` : ''}</td>
+              <td class="py-3 pr-3">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${percent === 100 ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'}">
+                  ${percent}% (${done}/${total})
+                </span>
+              </td>
+              <td class="py-3 pr-3">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${stu.taskCompleted ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
+                  ${stu.taskCompleted ? 'Selesai' : 'Belum Selesai'}
+                </span>
+              </td>
+              <td class="py-3 pr-3 text-xs text-slate-700">${stu.moodToday ? `${escapeHTML(stu.moodToday.emoji)} ${escapeHTML(stu.moodToday.label)}` : '-'}</td>
+              <td class="py-3 text-xs font-semibold text-slate-700">${stu.reflections.length} catatan</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('input-spreadsheet-url').value = lmsState.teacher.spreadsheetUrl || '';
+      document.getElementById('input-apps-script-url').value = lmsState.teacher.appsScriptUrl || DEFAULT_APPS_SCRIPT_URL;
+      document.getElementById('input-teacher-pin').value = lmsState.teacher.pin || '1234';
+
+      document.getElementById('link-input-infografis').value = lmsState.media.infografis.url;
+      document.getElementById('link-input-ebook').value = lmsState.media.ebook.url;
+      document.getElementById('link-input-simulasi').value = lmsState.media.simulasi.url;
+      document.getElementById('link-input-video').value = lmsState.media.video.url;
+
+      const tbody = document.getElementById('teacher-reflections-tbody');
+      if (!allReflections.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada catatan refleksi tersimpan.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = allReflections.map(r => `
+        <tr>
+          <td class="py-3 pr-3 text-xs text-slate-500 whitespace-nowrap">${escapeHTML(r.date)}</td>
+          <td class="py-3 pr-3 font-semibold text-slate-800">${escapeHTML(r.studentSummary)}</td>
+          <td class="py-3 pr-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">${escapeHTML(r.emotion)}</span></td>
+          <td class="py-3 pr-3 text-xs text-slate-700">${escapeHTML(r.step)}</td>
+          <td class="py-3 text-xs text-slate-700"><strong>${escapeHTML(r.situation)}</strong><br/>${escapeHTML(r.notes)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function resetDefaultLMS() {
+      lmsState = structuredClone(DEFAULT_STATE);
+      saveState();
+      renderAll();
+      switchTab('dashboard');
+      showToast('Seluruh data LMS berhasil direset ke awal.', 'success');
+    }
+
+    function startBreathingExercise() {
+      stopBreathingExercise();
+      breathRunning = true;
+      const phases = [
+        { label: 'Tarik Napas', instruction: 'Tarik napas pelan melalui hidung selama 4 detik...', scale: 'scale-110', bg: 'bg-sky-100 border-sky-500 text-sky-900' },
+        { label: 'Tahan Napas', instruction: 'Tahan napas dengan lembut selama 4 detik...', scale: 'scale-110', bg: 'bg-indigo-100 border-indigo-500 text-indigo-900' },
+        { label: 'Hembuskan', instruction: 'Hembuskan napas perlahan melalui mulut selama 4 detik...', scale: 'scale-95', bg: 'bg-teal-100 border-teal-500 text-teal-900' }
+      ];
+      let phaseIndex = 0;
+      function runPhase() {
+        if (!breathRunning) return;
+        const current = phases[phaseIndex % phases.length];
+        const circle = document.getElementById('breath-circle');
+        circle.className = `breath-circle w-36 h-36 rounded-full border-4 flex flex-col items-center justify-center text-center shadow-inner ${current.scale} ${current.bg}`;
+        document.getElementById('breath-phase').textContent = current.label;
+        document.getElementById('breath-instruction').textContent = current.instruction;
+        let secondsLeft = 4;
+        document.getElementById('breath-count').textContent = secondsLeft;
+        clearInterval(breathTimer);
+        breathTimer = setInterval(() => {
+          secondsLeft -= 1;
+          if (secondsLeft > 0) {
+            document.getElementById('breath-count').textContent = secondsLeft;
+          } else {
+            clearInterval(breathTimer);
+            phaseIndex += 1;
+            runPhase();
+          }
+        }, 1000);
+      }
+      runPhase();
+    }
+
+    function stopBreathingExercise() {
+      breathRunning = false;
+      clearInterval(breathTimer);
+      const circle = document.getElementById('breath-circle');
+      if (circle) {
+        circle.className = 'breath-circle w-36 h-36 rounded-full bg-teal-100 border-4 border-teal-400 flex flex-col items-center justify-center text-center shadow-inner';
+        document.getElementById('breath-phase').textContent = 'Siap';
+        document.getElementById('breath-count').textContent = '4';
+        document.getElementById('breath-instruction').textContent = 'Klik "Mulai Latihan" untuk menenangkan pikiran sejenak.';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
